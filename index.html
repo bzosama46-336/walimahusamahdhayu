@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Walimatul 'Ursy — Usamah &amp; Dhayu</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Caveat:wght@600;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --navy: #0f1d38;
+      --navy-card: #112240;
+      --navy-deep: #0b162b;
+      --gold: #f6c927;
+      --gold-soft: #e6be4c;
+      --gold-line: rgba(246, 201, 39, 0.78);
+      --text-main: #f6f3e8;
+      --text-muted: #d6deeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--navy);
+      color: var(--text-main);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .screen-frame {
+      position: fixed;
+      inset: 7px;
+      border: 1.5px solid var(--gold-line);
+      pointer-events: none;
+      z-index: 60;
+      box-shadow: inset 0 0 0 1px rgba(246, 201, 39, 0.14);
+    }
+
+    .petal-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 35;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
+      animation: petalFall linear infinite;
+    }
+
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -40px, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.96; }
+      88% { opacity: 0.92; }
+      100% { transform: translate3d(var(--drift, 36px), 108vh, 0) rotate(var(--spin, 400deg)); opacity: 0; }
+    }
+
+    .gold-sweep { position: relative; overflow: hidden; }
+    .gold-sweep::after {
+      content: "";
+      position: absolute;
+      top: -25%;
+      left: -135%;
+      width: 52%;
+      height: 150%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(246, 201, 39, 0.08) 35%,
+        rgba(255, 238, 158, 0.62) 50%,
+        rgba(246, 201, 39, 0.08) 65%,
+        transparent 100%
+      );
+      transform: skewX(-22deg);
+      animation: sweepBeam 4.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes sweepBeam {
+      0% { left: -135%; }
+      55% { left: 165%; }
+      100% { left: 165%; }
+    }
+
+    .audio-fab {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid var(--gold);
+      background: var(--gold);
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 85;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .audio-fab .strike-line {
+      position: absolute;
+      width: 34px;
+      height: 2.6px;
+      background: var(--navy);
+      border-radius: 99px;
+      transform: rotate(-42deg) scaleX(1);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .audio-fab.is-playing .strike-line {
+      transform: rotate(-42deg) scaleX(0);
+      opacity: 0;
+    }
+
+    #cover {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: radial-gradient(circle at top, #172b52 0%, var(--navy) 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+    }
+
+    #cover.is-closed {
+      display: none !important;
+    }
+
+    .cover-box {
+      width: 100%;
+      max-width: 410px;
+      border: 1.5px solid var(--gold);
+      padding: 28px 20px;
+      text-align: center;
+      background: rgba(12, 23, 45, 0.95);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+    }
+
+    .font-cinzel { font-family: "Cinzel", serif; letter-spacing: 0.14em; color: var(--gold); }
+    .font-script { font-family: "Caveat", cursive; color: var(--gold); font-weight: 700; line-height: 1.04; }
+    .font-arabic { font-family: "Amiri", serif; color: var(--gold); font-size: clamp(1.85rem, 6vw, 2.5rem); margin: 14px 0 18px; }
+
+    .guest-card {
+      border: 1px solid var(--gold-line);
+      background: rgba(18, 35, 66, 0.88);
+      padding: 14px 16px;
+      margin: 0 auto 22px;
+      max-width: 310px;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--gold);
+      color: var(--navy);
+      border: none;
+      font-weight: 700;
+      font-size: 0.96rem;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    main { max-width: 460px; margin: 0 auto; padding: 24px 16px 96px; }
+    section { padding: 26px 0; border-bottom: 1px solid rgba(246, 201, 39, 0.2); }
+
+    .section-title {
+      font-family: "Cinzel", serif;
+      color: var(--gold);
+      text-align: center;
+      font-size: 1.45rem;
+      letter-spacing: 0.14em;
+      margin-bottom: 14px;
+    }
+
+    .gold-divider {
+      height: 2px;
+      width: 120px;
+      margin: 0 auto 20px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .gold-card {
+      border: 1.5px solid var(--gold);
+      background: var(--navy-card);
+      border-radius: 10px;
+      padding: 20px 16px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .verse-quote {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      font-style: italic;
+    }
+
+    .verse-source {
+      margin-top: 10px;
+      font-family: "Cinzel", serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+    }
+
+    .couple-amp { font-family: "Caveat", cursive; color: var(--gold); font-size: 2.35rem; text-align: center; margin: 10px 0; }
+    .ring-mark { width: 64px; height: 40px; margin: 0 auto 10px; display: block; }
+
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+    .cd-box { border: 1px solid var(--gold-line); background: var(--navy-deep); border-radius: 8px; padding: 10px 4px; }
+    .cd-num { font-family: "Cinzel", serif; font-size: 1.35rem; color: var(--gold); font-weight: 700; }
+    .cd-label { font-size: 0.7rem; letter-spacing: 0.08em; color: var(--text-muted); margin-top: 2px; }
+
+    .adab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
+    .adab-item { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+    .adab-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 1.8px solid var(--gold);
+      background: rgba(246, 201, 39, 0.12);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      box-shadow: inset 0 0 14px rgba(246, 201, 39, 0.16);
+    }
+    .adab-circle svg { width: 40px; height: 40px; }
+    .adab-label { font-size: 0.88rem; line-height: 1.35; color: var(--text-main); font-weight: 500; max-width: 155px; }
+
+    .form-group { text-align: left; margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; color: var(--gold-soft); margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-line);
+      background: var(--navy-deep);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .status-note { margin-top: 10px; font-size: 0.88rem; color: var(--gold); min-height: 20px; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--navy-deep);
+      border-top: 1.5px solid var(--gold);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 70;
+    }
+
+    .nav-item {
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 8px 4px 9px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+    }
+    .nav-item svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+    .nav-item.active, .nav-item:hover { color: var(--gold); }
+  </style>
+</head>
+<body>
+  <div class="screen-frame" aria-hidden="true"></div>
+  <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+  <audio id="bgMusic" src="nasyid.mp3" loop preload="metadata"></audio>
+
+  <button id="audioBtn" class="audio-fab" type="button" aria-label="Putar atau matikan suara nasyid" onclick="window.toggleWalimahAudio && window.toggleWalimahAudio()">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+    <span class="strike-line" aria-hidden="true"></span>
+  </button>
+
+  <div id="cover">
+    <div class="cover-box gold-sweep">
+      <svg class="ring-mark" viewBox="0 0 88 48" fill="none" aria-hidden="true">
+        <circle cx="32" cy="29" r="13" stroke="#f6c927" stroke-width="3.2" />
+        <circle cx="56" cy="29" r="13" stroke="#f6c927" stroke-width="3.2" />
+        <polygon points="44,4 50,12 44,19 38,12" fill="#f6c927" />
+      </svg>
+      <div class="font-cinzel" style="font-size: 0.95rem;">WALIMATUL 'URSY</div>
+      <div class="font-script" style="font-size: clamp(2.5rem, 9.5vw, 3.35rem); margin-top: 6px;">
+        Usamah &amp; Dhayu
+      </div>
+      <div class="font-arabic">بِسْمِ اللَّهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+
+      <div class="guest-card">
+        <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 4px;">
+          Kepada Yth. Bapak/Ibu/Saudara/i:
+        </div>
+        <div id="guestName" style="font-weight: 700; color: var(--gold); font-size: 1.08rem;">
+          Tamu Undangan
+        </div>
+        <div id="eventTimeBadge" style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
+          08.00 - 10.00 WIB
+        </div>
+      </div>
+
+      <button id="openInvitationBtn" class="btn-gold" type="button" onclick="window.openWalimahCover && window.openWalimahCover()">
+        Buka Undangan
+      </button>
+    </div>
+  </div>
+
+  <main id="home">
+    <section id="mempelai">
+      <h2 class="section-title">MEMPELAI</h2>
+      <div class="gold-divider gold-sweep"></div>
+      <p style="text-align: center; font-size: 0.95rem; color: var(--text-muted); margin-bottom: 18px;">
+        Dengan memohon rahmat dan ridho Allah Subhanahu wa Ta'ala, kami bermaksud menyelenggarakan pernikahan:
+      </p>
+
+      <div class="gold-card gold-sweep">
+        <div class="font-script" style="font-size: 2.45rem;">Usamah</div>
+        <div style="font-size: 0.86rem; color: var(--text-muted); margin-top: 4px;">Putra dari:</div>
+        <div style="font-weight: 700; margin-top: 2px;">Bapak Zaid Susanto &amp; Ibu Mursyidah Zaen</div>
+      </div>
+
+      <div class="couple-amp">&amp;</div>
+
+      <div class="gold-card gold-sweep">
+        <div class="font-script" style="font-size: 2.3rem;">Dirgahayu Regina Ifanda</div>
+        <div style="font-size: 0.92rem; color: var(--gold-soft);">(Dhayu)</div>
+        <div style="font-size: 0.86rem; color: var(--text-muted); margin-top: 6px;">Putri dari:</div>
+        <div style="font-weight: 700; margin-top: 2px;">Bapak Dedi Kurniawan &amp; Ibu Amatullah</div>
+      </div>
+
+      <div class="gold-card gold-sweep" style="margin-top: 18px;">
+        <p class="verse-quote">
+          "Dan di antara ayat-ayat-Nya ialah Dia menciptakan untukmu istri-istri dari jenismu sendiri, supaya kamu merasa nyaman kepadanya, dan dijadikan-Nya di antaramu mawadah dan rahmah. Sesungguhnya pada yang demikian itu benar-benar terdapat tanda-tanda bagi kaum yang berpikir"
+        </p>
+        <div class="verse-source">- QS. Ar Rum : 21 -</div>
+      </div>
+    </section>
+
+    <section id="acara">
+      <h2 class="section-title">RANGKAIAN ACARA</h2>
+      <div class="gold-divider gold-sweep"></div>
+
+      <div class="gold-card gold-sweep">
+        <svg class="ring-mark" viewBox="0 0 88 48" fill="none" aria-label="Cincin Pernikahan">
+          <circle cx="32" cy="29" r="13" stroke="#f6c927" stroke-width="3.2" />
+          <circle cx="56" cy="29" r="13" stroke="#f6c927" stroke-width="3.2" />
+          <path d="M44 4 L48 11 L44 17 L40 11 Z" fill="#f6c927" />
+        </svg>
+        <div class="font-cinzel" style="font-size: 1.15rem; margin-bottom: 8px;">AKAD &amp; WALIMAH</div>
+        <div style="font-weight: 700; font-size: 1rem;">Ahad, 14 Maret 2027</div>
+        <div id="acaraTimeText" style="color: var(--text-muted); font-size: 0.92rem; margin-top: 4px;">
+          Pukul 08.00 WIB - Selesai
+        </div>
+
+        <div class="countdown-grid">
+          <div class="cd-box"><div id="cdDays" class="cd-num">00</div><div class="cd-label">HARI</div></div>
+          <div class="cd-box"><div id="cdHours" class="cd-num">00</div><div class="cd-label">JAM</div></div>
+          <div class="cd-box"><div id="cdMins" class="cd-num">00</div><div class="cd-label">MENIT</div></div>
+          <div class="cd-box"><div id="cdSecs" class="cd-num">00</div><div class="cd-label">DETIK</div></div>
+        </div>
+      </div>
+
+      <h3 class="section-title" style="margin-top: 28px; font-size: 1.28rem;">ADAB WALIMAH</h3>
+      <div class="gold-card gold-sweep">
+        <div class="adab-grid">
+          <!-- 1. Tidak Menunda Shalat -->
+          <div class="adab-item">
+            <div class="adab-circle">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 4.5a2.6 2.6 0 1 0 2.3 3.9A2.1 2.1 0 1 1 20 4.5z" />
+                <path d="M20 10c-5 2.2-8 5.6-8 9h16c0-3.4-3-6.8-8-9z" />
+                <rect x="8.5" y="19" width="23" height="14.5" rx="1.2" />
+                <line x1="12" y1="22.5" x2="28" y2="22.5" />
+                <path d="M13 33.5v-5.5a2.2 2.2 0 0 1 4.4 0v5.5" />
+                <path d="M17.8 33.5v-5.5a2.2 2.2 0 0 1 4.4 0v5.5" />
+                <path d="M22.6 33.5v-5.5a2.2 2.2 0 0 1 4.4 0v5.5" />
+                <line x1="6" y1="33.5" x2="34" y2="33.5" />
+              </svg>
+            </div>
+            <div class="adab-label">Tidak Menunda Shalat</div>
+          </div>
+
+          <!-- 2. Berpakaian Sopan & Menutup Aurat -->
+          <div class="adab-item">
+            <div class="adab-circle">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17.3 12.2a2.8 2.8 0 1 1 5.6 0c0 1.8-2.8 2.5-2.8 4.6" />
+                <path d="M20.1 16.8L5.5 27.6a1.7 1.7 0 0 0 1 3.1h27a1.7 1.7 0 0 0 1-3.1L20.1 16.8z" />
+                <line x1="10.5" y1="27.2" x2="29.5" y2="27.2" />
+              </svg>
+            </div>
+            <div class="adab-label">Berpakaian Sopan &amp; Menutup Aurat</div>
+          </div>
+
+          <!-- 3. Perhatikan Adab Makan & Minum -->
+          <div class="adab-item">
+            <div class="adab-circle">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10.5 9.5l6.5 6.5" />
+                <path d="M8.5 12l6.2 6.2" />
+                <path d="M13 7.5l6.2 6.2" />
+                <path d="M14.8 15.8L29.5 30.5" />
+                <ellipse cx="26.5" cy="13" rx="3.9" ry="5.8" transform="rotate(45 26.5 13)" />
+                <path d="M22.4 17.1L10.5 29" />
+              </svg>
+            </div>
+            <div class="adab-label">Perhatikan Adab Makan &amp; Minum</div>
+          </div>
+
+          <!-- 4. Tidak mengambil Foto Tanpa Ijin -->
+          <div class="adab-item">
+            <div class="adab-circle">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="12.5" width="28" height="18" rx="3" />
+                <path d="M13 12.5l2.2-4h9.6l2.2 4" />
+                <circle cx="20" cy="21.5" r="5" />
+                <circle cx="20" cy="21.5" r="2" />
+                <line x1="7.5" y1="8.5" x2="32.5" y2="33.5" stroke-width="2.3" />
+              </svg>
+            </div>
+            <div class="adab-label">Tidak mengambil Foto Tanpa Ijin</div>
+          </div>
+
+          <!-- 5. Tidak Ikhtilat -->
+          <div class="adab-item">
+            <div class="adab-circle">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12.5" cy="10.5" r="2.5" />
+                <path d="M9 23.2l2-7.4h3l2 7.4h-2v7.8h-4v-7.8H9z" />
+                <line x1="20" y1="7" x2="20" y2="33" stroke-width="2.3" />
+                <circle cx="27.5" cy="10.5" r="2.5" />
+                <path d="M24.2 15.8h6.6v8h-1.8v7.2h-3v-7.2h-1.8v-8z" />
+              </svg>
+            </div>
+            <div class="adab-label">Tidak Ikhtilat</div>
+          </div>
+
+          <!-- 6. Mendo'akan Pengantin -->
+          <div class="adab-item">
+            <div class="adab-circle">
+              <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18.2 31v-11a1.5 1.5 0 0 0-3 0v3.5" />
+                <path d="M15.2 22.5v-8.8a1.5 1.5 0 0 0-3 0v9.5" />
+                <path d="M12.2 23v-7.2a1.5 1.5 0 0 0-3 0v9.8c0 3.7 2.5 6.4 5.9 6.4h3.1" />
+                <path d="M21.8 31v-11a1.5 1.5 0 0 1 3 0v3.5" />
+                <path d="M24.8 22.5v-8.8a1.5 1.5 0 0 1 3 0v9.5" />
+                <path d="M27.8 23v-7.2a1.5 1.5 0 0 1 3 0v9.8c0 3.7-2.5 6.4-5.9 6.4h-3.1" />
+              </svg>
+            </div>
+            <div class="adab-label">Mendo'akan Pengantin</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lokasi">
+      <h2 class="section-title">LOKASI ACARA</h2>
+      <div class="gold-divider gold-sweep"></div>
+
+      <div class="gold-card gold-sweep">
+        <div style="font-weight: 700; font-size: 1.06rem;">Masjid Manarul Ilmi Purbalingga</div>
+        <div style="font-size: 0.88rem; color: var(--text-muted); margin: 6px 0 16px;">
+          H8WF+PHH, Kedungwuluh, Kec. Kalimanah, Kab. Purbalingga, Jawa Tengah 53371
+        </div>
+        <a class="btn-gold" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Masjid+Manarul+Ilmi+Purbalingga">
+          Petunjuk Google Maps
+        </a>
+      </div>
+
+      <h3 class="section-title" style="margin-top: 28px; font-size: 1.25rem;">AMPLOP DIGITAL</h3>
+      <div class="gold-card gold-sweep">
+        <div style="font-size: 0.92rem; color: var(--text-muted);">
+          Bagi yang ingin memberikan kado/hadiah cashless dapat menyalurkan via:
+        </div>
+        <div style="font-weight: 700; margin-top: 10px;">Bank Syariah Indonesia (BSI)</div>
+        <div id="rekNumber" class="font-cinzel" style="font-size: 1.35rem; margin: 4px 0;">7154927403</div>
+        <div style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">a.n. USAMAH</div>
+        <button id="copyRekBtn" class="btn-gold" type="button">Salin Rekening</button>
+        <div id="copyStatus" class="status-note"></div>
+      </div>
+    </section>
+
+    <section id="rsvp" style="border-bottom: none;">
+      <h2 class="section-title">KONFIRMASI &amp; DOA</h2>
+      <div class="gold-divider gold-sweep"></div>
+
+      <form id="rsvpForm" class="gold-card gold-sweep">
+        <div class="form-group">
+          <label for="namaTamu">Nama Anda</label>
+          <input id="namaTamu" class="form-control" type="text" placeholder="Ketik nama lengkap..." required />
+        </div>
+        <div class="form-group">
+          <label for="statusHadir">Konfirmasi Kehadiran</label>
+          <select id="statusHadir" class="form-control">
+            <option value="Insya Allah Hadir">Insya Allah Hadir</option>
+            <option value="Masih Ragu-Ragu">Masih Ragu-Ragu</option>
+            <option value="Mohon Maaf Belum Bisa Hadir">Mohon Maaf Belum Bisa Hadir</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="pesanDoa">Ucapan / Doa</label>
+          <textarea id="pesanDoa" class="form-control" rows="3" placeholder="Tuliskan ucapan &amp; doa..."></textarea>
+        </div>
+        <button class="btn-gold" type="submit" style="width: 100%;">Kirim Ucapan</button>
+        <div id="rsvpStatus" class="status-note"></div>
+      </form>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navigasi Undangan">
+    <a class="nav-item active" href="#home">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      <span>Home</span>
+    </a>
+    <a class="nav-item" href="#mempelai">
+      <svg viewBox="0 0 24 24"><path d="M12 20.5s-7-4.5-9.2-9.2A5.3 5.3 0 0 1 12 6.2a5.3 5.3 0 0 1 9.2 5.1c-2.2 4.7-9.2 9.2-9.2 9.2z"/></svg>
+      <span>Mempelai</span>
+    </a>
+    <a class="nav-item" href="#acara">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>
+      <span>Acara</span>
+    </a>
+    <a class="nav-item" href="#lokasi">
+      <svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg>
+      <span>Lokasi</span>
+    </a>
+    <a class="nav-item" href="#rsvp">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4 3V6a1 1 0 0 1 1-1z"/></svg>
+      <span>RSVP</span>
+    </a>
+  </nav>
+
+  <script>
+    (function () {
+      function getAudio() { return document.getElementById("bgMusic"); }
+      function getAudioBtn() { return document.getElementById("audioBtn"); }
+
+      function syncAudioUI() {
+        var audio = getAudio();
+        var btn = getAudioBtn();
+        if (!audio || !btn) return;
+        if (!audio.paused) btn.classList.add("is-playing");
+        else btn.classList.remove("is-playing");
+      }
+
+      window.toggleWalimahAudio = function () {
+        var audio = getAudio();
+        if (!audio) return;
+        try {
+          if (audio.paused) {
+            var p = audio.play();
+            if (p && p.then) p.then(syncAudioUI).catch(syncAudioUI);
+          } else {
+            audio.pause();
+            syncAudioUI();
+          }
+        } catch (e) {}
+      };
+
+      window.openWalimahCover = function () {
+        var cover = document.getElementById("cover");
+        if (cover) {
+          cover.classList.add("is-closed");
+          cover.style.display = "none";
+        }
+        try { window.scrollTo(0, 0); } catch (e) {}
+        var audio = getAudio();
+        if (audio) {
+          try {
+            var p = audio.play();
+            if (p && p.then) p.then(syncAudioUI).catch(syncAudioUI);
+          } catch (e) {}
+        }
+      };
+
+      var audioInit = getAudio();
+      if (audioInit) {
+        audioInit.addEventListener("play", syncAudioUI);
+        audioInit.addEventListener("pause", syncAudioUI);
+      }
+      syncAudioUI();
+
+      try {
+        var search = window.location.search || "";
+        var matchTo = search.match(/[?&]to=([^&]+)/);
+        var matchWaktu = search.match(/[?&]waktu=([^&]+)/);
+
+        if (matchTo && matchTo[1]) {
+          var nama = decodeURIComponent(matchTo[1].replace(/\+/g, " ")).trim();
+          var guestEl = document.getElementById("guestName");
+          var namaInput = document.getElementById("namaTamu");
+          if (guestEl && nama) guestEl.textContent = nama;
+          if (namaInput && nama) namaInput.value = nama;
+        }
+        if (matchWaktu && matchWaktu[1]) {
+          var waktu = decodeURIComponent(matchWaktu[1].replace(/\+/g, " ")).trim();
+          var badge = document.getElementById("eventTimeBadge");
+          var acaraTime = document.getElementById("acaraTimeText");
+          if (badge && waktu) badge.textContent = waktu + " WIB";
+          if (acaraTime && waktu) acaraTime.textContent = "Pukul " + waktu + " WIB - Selesai";
+        }
+      } catch (e) {}
+
+      try {
+        var petalLayer = document.getElementById("petalLayer");
+        var colors = [
+          ["#f6c927", "#c48b1b"],
+          ["#f284b6", "#9b5de5"],
+          ["#ffd166", "#d97706"]
+        ];
+        if (petalLayer) {
+          for (var i = 0; i < 18; i++) {
+            var c = colors[i % colors.length];
+            var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            svg.setAttribute("viewBox", "0 0 28 28");
+            svg.setAttribute("width", String(16 + (i % 3) * 5));
+            svg.setAttribute("height", String(16 + (i % 3) * 5));
+            svg.setAttribute("class", "petal");
+            svg.style.left = ((i * 5.8) % 98) + "%";
+            svg.style.animationDuration = (7 + (i % 6) * 1.3) + "s";
+            svg.style.animationDelay = ((i % 5) * -1.7) + "s";
+            svg.style.setProperty("--drift", ((i % 2 === 0 ? 1 : -1) * (24 + (i % 4) * 12)) + "px");
+            svg.style.setProperty("--spin", (i % 2 === 0 ? 360 : -360) + "deg");
+            svg.innerHTML =
+              '<defs><linearGradient id="pg' + i + '" x1="0%" y1="0%" x2="100%" y2="100%">' +
+              '<stop offset="0%" stop-color="' + c[0] + '"/>' +
+              '<stop offset="100%" stop-color="' + c[1] + '"/>' +
+              '</linearGradient></defs>' +
+              '<path d="M14 2C22 7 25 16 14 26 3 16 6 7 14 2z" fill="url(#pg' + i + ')" stroke="#f6c927" stroke-opacity="0.5" stroke-width="0.9"/>';
+            petalLayer.appendChild(svg);
+          }
+        }
+      } catch (e) {}
+
+      var targetDate = new Date("2027-03-14T08:00:00+07:00").getTime();
+      function updateCountdown() {
+        var diff = Math.max(0, targetDate - Date.now());
+        var d = document.getElementById("cdDays");
+        var h = document.getElementById("cdHours");
+        var m = document.getElementById("cdMins");
+        var s = document.getElementById("cdSecs");
+        if (d) d.textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+        if (h) h.textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, "0");
+        if (m) m.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+        if (s) s.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      var copyBtn = document.getElementById("copyRekBtn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var rekEl = document.getElementById("rekNumber");
+          var note = document.getElementById("copyStatus");
+          var rek = rekEl ? rekEl.textContent.trim() : "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rek).then(function () {
+              if (note) note.textContent = "Nomor rekening berhasil disalin.";
+            }).catch(function () {
+              if (note) note.textContent = "Rekening: " + rek;
+            });
+          } else if (note) {
+            note.textContent = "Rekening: " + rek;
+          }
+        });
+      }
+
+      var rsvpForm = document.getElementById("rsvpForm");
+      if (rsvpForm) {
+        rsvpForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var namaInput = document.getElementById("namaTamu");
+          var hadirSelect = document.getElementById("statusHadir");
+          var note = document.getElementById("rsvpStatus");
+          var nama = namaInput ? namaInput.value.trim() : "";
+          var hadir = hadirSelect ? hadirSelect.value : "Insya Allah Hadir";
+          if (note) note.textContent = "Jazakumullahu khairan, " + nama + '. Konfirmasi "' + hadir + '" tercatat.';
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
